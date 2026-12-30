@@ -1,0 +1,40 @@
+const { test: base, expect } = require('@playwright/test');
+const { LoginPage } = require('../pages/LoginPage');
+const { UsuarioApi } = require('./usuarioApi');
+const { generarUsuario } = require('../test-data/usuario');
+
+const test = base.extend({
+  // Bloquea la publicidad del sitio porque tapa botones e interrumpe la navegación
+  page: async ({ page }, use) => {
+    await page.route(/googlesyndication|doubleclick|googleadservices/, (route) => route.abort());
+    await use(page);
+  },
+
+  usuarioApi: async ({ request }, use) => {
+    await use(new UsuarioApi(request));
+  },
+
+  // Datos de un usuario que todavía no existe. Al terminar el test se borra la cuenta.
+  usuarioNuevo: async ({ usuarioApi }, use) => {
+    const usuario = generarUsuario();
+    await use(usuario);
+    await usuarioApi.borrar(usuario);
+  },
+
+  // Usuario ya registrado (se crea por API antes del test)
+  usuarioRegistrado: async ({ usuarioApi, usuarioNuevo }, use) => {
+    const response = await usuarioApi.crear(usuarioNuevo);
+    const body = await response.json();
+    expect(body.responseCode).toBe(201);
+    await use(usuarioNuevo);
+  },
+
+  // Página de login ya abierta
+  loginPage: async ({ page }, use) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await use(loginPage);
+  },
+});
+
+module.exports = { test, expect };
