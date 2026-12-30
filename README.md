@@ -12,8 +12,8 @@ confirmación para finalizar mi pedido.
 | Integrante | Casos |
 | --- | --- |
 | Julián Martin | CO-03 y CO-06 |
-| Compañero/a 1 | CO-01 y CO-02 |
-| Compañero/a 2 | CO-04 y CO-05 |
+| Camila Laguna Racedo | CO-01 y CO-02 |
+| Franco Nahuel Herrera | CO-04 y CO-05 |
 
 ## Tecnologías
 
